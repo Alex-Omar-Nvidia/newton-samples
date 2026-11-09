@@ -83,7 +83,7 @@ Development-only tools `pytest` and `ruff` are outside this runtime/build invent
 | fonttools | 4.63.0 | MIT | [Package metadata](https://pypi.org/project/fonttools/4.63.0/) |
 | fsspec | 2026.6.0 | BSD-3-Clause | [Package metadata](https://pypi.org/project/fsspec/2026.6.0/) |
 | gitdb | 4.0.12 | BSD-3-Clause | [Package metadata](https://pypi.org/project/gitdb/4.0.12/) |
-| gitpython | 3.1.62 | BSD-3-Clause | [Package metadata](https://pypi.org/project/gitpython/3.1.62/) |
+| gitpython | 3.2.1 | BSD-3-Clause | [Package metadata](https://pypi.org/project/gitpython/3.2.1/) |
 | glfw | 2.10.0 | MIT | [Package metadata](https://pypi.org/project/glfw/2.10.0/) |
 | h11 | 0.16.0 | MIT | [Package metadata](https://pypi.org/project/h11/0.16.0/) |
 | httpcore | 1.0.9 | BSD-3-Clause | [Package metadata](https://pypi.org/project/httpcore/1.0.9/) |
@@ -151,7 +151,7 @@ Development-only tools `pytest` and `ruff` are outside this runtime/build invent
 | scikit-learn | 1.9.0 | BSD-3-Clause | [Package metadata](https://pypi.org/project/scikit-learn/1.9.0/) |
 | scipy | 1.17.1 | BSD-3-Clause | [Package metadata](https://pypi.org/project/scipy/1.17.1/) |
 | scipy | 1.18.0 | BSD-3-Clause | [Package metadata](https://pypi.org/project/scipy/1.18.0/) |
-| setuptools | 84.0.0 | MIT | [Package metadata](https://pypi.org/project/setuptools/84.0.0/) |
+| setuptools | 84.2.1 | MIT | [Package metadata](https://pypi.org/project/setuptools/84.2.1/) |
 | shapely | 2.1.2 | BSD-3-Clause | [Package metadata](https://pypi.org/project/shapely/2.1.2/) |
 | six | 1.17.0 | MIT | [Package metadata](https://pypi.org/project/six/1.17.0/) |
 | smmap | 5.0.3 | BSD-3-Clause | [Package metadata](https://pypi.org/project/smmap/5.0.3/) |

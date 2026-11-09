@@ -59,11 +59,12 @@ constraint-dependencies = [
     "anyio>=4.15.1",
     "certifi>=2026.10.19",
     "cryptography>=50.0.2",
+    "gitpython>=3.2.1",
     "mcp>=1.30.0,<2",
     "pillow>=13.0.0",
     "protobuf>=7.36.2",
     "pyjwt>=2.15.1",
-    "setuptools>=84.0.0",
+    "setuptools>=84.2.1",
     "urllib3>=2.8.0",
     "werkzeug>=3.1.9",
 ]
