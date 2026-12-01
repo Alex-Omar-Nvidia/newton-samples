@@ -1,5 +1,7 @@
 # Contributing to Newton Samples
 
+Contributions are currently limited to Nvidians only.
+
 ## Contributor Expectations
 
 1. Examples must come with tests to verify their correctness automatically.
