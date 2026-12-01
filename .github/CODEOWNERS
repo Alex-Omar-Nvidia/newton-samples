@@ -1,0 +1,16 @@
+# The last matching rule wins: keep shared rules first and sample rules below.
+
+# Repository infrastructure: CI, the example runner, and project configuration.
+# Owners of .github/workflows/newton-main.yml are assigned nightly failures that
+# cannot be attributed to a sample (dependency install, timeouts).
+/.github/ @felixmey
+/conftest.py @felixmey
+/pyproject.toml @felixmey
+/uv.lock @felixmey
+/examples/__init__.py @felixmey
+/examples/__main__.py @felixmey
+
+# Sample maintainers. Each sample's folder holds its code, README, images, and
+# tests; own the whole folder. The nightly Newton-main workflow assigns failure
+# issues to these owners. See CONTRIBUTING.md.
+/examples/multiphysics/franka_pulley_mechanical_advantage/ @felixmey

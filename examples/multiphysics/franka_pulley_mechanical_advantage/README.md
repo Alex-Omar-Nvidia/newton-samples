@@ -1,9 +1,9 @@
 # Franka Pulley Mechanical Advantage
 
-[Back to Newton Samples](../../README.md#examples) ·
-[Source](../../examples/multiphysics/example_franka_pulley_mechanical_advantage.py)
+[Back to Newton Samples](../../../README.md#examples) ·
+[Source](example_franka_pulley_mechanical_advantage.py)
 
-![Franka robot pulling a cable through a pulley mechanism](../images/examples/example_franka_pulley_mechanical_advantage.jpg)
+![Franka robot pulling a cable through a pulley mechanism](images/preview.jpg)
 
 A MuJoCo-simulated Franka robot follows an inverse-kinematics trajectory,
 grasps a box attached to the free end of a VBD cable, and pulls downward 0.4 m to
@@ -13,7 +13,7 @@ and mechanism; the robot has no fixed attachment to the cable.
 
 ## Run
 
-After completing the repository's [setup](../../README.md#quickstart), launch
+After completing the repository's [setup](../../../README.md#quickstart), launch
 the default 4:1 mechanism with a 5 kg load:
 
 ```bash
@@ -32,7 +32,7 @@ from Newton's public asset collection on first use. The first run requires
 internet access and Git on `PATH`. The pulley, cable, and weight are generated in
 Python; no local asset files or Git LFS setup are required. The URDF and meshes
 are not bundled in this repository or its Python package. See
-[third-party notices](../../THIRD_PARTY_NOTICES.md) for the asset's source, pinned
+[third-party notices](../../../THIRD_PARTY_NOTICES.md) for the asset's source, pinned
 revision, and upstream Apache-2.0 license and additional Willow Garage BSD notice.
 
 ## Configuration and Measurements

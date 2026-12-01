@@ -39,8 +39,8 @@ jobs:
         run: uv sync --locked --dev
       - name: Lint tested code
         run: |
-          uv run --locked ruff check tests examples/multiphysics/example_franka_pulley_mechanical_advantage.py
-          uv run --locked ruff format --check tests examples/multiphysics/example_franka_pulley_mechanical_advantage.py
+          uv run --locked ruff check conftest.py .github/scripts examples/*/*/
+          uv run --locked ruff format --check conftest.py .github/scripts examples/*/*/
       - name: Run CPU tests
         run: uv run --locked pytest -m "not cuda" --junitxml=test-results/cpu.xml
       - name: Upload test results
