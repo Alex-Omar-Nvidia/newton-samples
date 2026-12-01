@@ -161,8 +161,10 @@ def report_body(key, tests, repo_url, run_url, revision, users, teams) -> str:
     if key != INFRA_KEY:
         lines += [
             "",
-            "Newton main is ahead of the latest release, so this may be an upcoming API or behavior change. "
-            f"See the remediation process in [CONTRIBUTING.md]({repo_url}/blob/main/CONTRIBUTING.md#remediation-process).",
+            (
+                "Newton main is ahead of the latest release, so this may be an upcoming API or behavior change. "
+                f"See the remediation process in [CONTRIBUTING.md]({repo_url}/blob/main/CONTRIBUTING.md#remediation-process)."
+            ),
         ]
     return "\n".join(lines)
 
