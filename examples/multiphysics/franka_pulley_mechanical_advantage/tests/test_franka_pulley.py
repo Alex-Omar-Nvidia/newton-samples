@@ -9,7 +9,9 @@ import numpy as np
 import pytest
 import warp as wp
 
-from examples.multiphysics import example_franka_pulley_mechanical_advantage as pulley
+from examples.multiphysics.franka_pulley_mechanical_advantage import (
+    example_franka_pulley_mechanical_advantage as pulley,
+)
 
 
 @pytest.mark.parametrize("force", [0.0, pulley.DEFAULT_WEIGHT_MASS * pulley.GRAVITY / 4])

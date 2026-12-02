@@ -239,17 +239,24 @@ def run(example, args):
 
 
 def get_examples() -> dict[str, str]:
-    """Return a dict mapping example short names to their full module paths."""
+    """Return a dict mapping example short names to their full module paths.
+
+    Each sample lives in its own folder: ``examples/<category>/<sample>/example_<name>.py``.
+    """
     example_map = {}
     examples_dir = get_source_directory()
-    for module in sorted(os.listdir(examples_dir)):
-        module_dir = os.path.join(examples_dir, module)
-        if not os.path.isdir(module_dir) or module.startswith("_"):
+    for category in sorted(os.listdir(examples_dir)):
+        category_dir = os.path.join(examples_dir, category)
+        if not os.path.isdir(category_dir) or category.startswith("_"):
             continue
-        for filename in sorted(os.listdir(module_dir)):
-            if filename.startswith("example_") and filename.endswith(".py"):
-                example_name = filename[8:-3]
-                example_map[example_name] = f"examples.{module}.{filename[:-3]}"
+        for sample in sorted(os.listdir(category_dir)):
+            sample_dir = os.path.join(category_dir, sample)
+            if not os.path.isdir(sample_dir) or sample.startswith("_"):
+                continue
+            for filename in sorted(os.listdir(sample_dir)):
+                if filename.startswith("example_") and filename.endswith(".py"):
+                    example_name = filename[8:-3]
+                    example_map[example_name] = f"examples.{category}.{sample}.{filename[:-3]}"
     return example_map
 
 

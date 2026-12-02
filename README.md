@@ -50,8 +50,8 @@ Choose a sample below for launch instructions, configuration, and validation.
   </tr>
   <tr>
     <td align="center" width="33%">
-      <a href="docs/examples/franka_pulley_mechanical_advantage.md">
-        <img width="100%" src="docs/images/examples/example_franka_pulley_mechanical_advantage.jpg" alt="Franka robot grasping a cable end beside a block-and-tackle pulley mechanism and guided load">
+      <a href="examples/multiphysics/franka_pulley_mechanical_advantage/README.md">
+        <img width="100%" src="examples/multiphysics/franka_pulley_mechanical_advantage/images/preview.jpg" alt="Franka robot grasping a cable end beside a block-and-tackle pulley mechanism and guided load">
       </a>
     </td>
     <td width="33%"></td>
@@ -59,7 +59,7 @@ Choose a sample below for launch instructions, configuration, and validation.
   </tr>
   <tr>
     <td align="center" width="33%">
-      <a href="docs/examples/franka_pulley_mechanical_advantage.md">Franka Pulley Mechanical Advantage</a>
+      <a href="examples/multiphysics/franka_pulley_mechanical_advantage/README.md">Franka Pulley Mechanical Advantage</a>
     </td>
     <td width="33%"></td>
     <td width="33%"></td>

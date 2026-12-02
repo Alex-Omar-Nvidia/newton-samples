@@ -25,7 +25,7 @@ dev = [
 ]
 
 [tool.pytest.ini_options]
-testpaths = ["tests"]
+testpaths = ["examples"]
 addopts = "--strict-config --strict-markers -ra"
 markers = [
     "cuda: requires an NVIDIA GPU and a working CUDA driver",
@@ -34,6 +34,8 @@ markers = [
 [tool.uv.build-backend]
 module-name = "examples"
 module-root = ""
+# Keep the wheel to runnable code; tests, docs, and images stay in the repository.
+wheel-exclude = ["examples/*/*/tests", "examples/*/*/images", "examples/*/*/README.md"]
 
 [[tool.uv.index]]
 url = "https://pypi.org/simple"
