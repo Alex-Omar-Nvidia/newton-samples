@@ -35,7 +35,7 @@ markers = [
 module-name = "examples"
 module-root = ""
 # Keep the wheel to runnable code; tests, docs, and images stay in the repository.
-wheel-exclude = ["examples/*/*/tests", "examples/*/*/images", "examples/*/*/media", "examples/*/*/README.md"]
+wheel-exclude = ["examples/*/*/tests", "examples/*/*/images", "examples/*/*/README.md"]
 
 [[tool.uv.index]]
 url = "https://pypi.org/simple"
