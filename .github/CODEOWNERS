@@ -13,5 +13,7 @@
 # Sample maintainers. Each sample's folder holds its code, README, images, and
 # tests; own the whole folder. The nightly Newton-main workflow assigns failure
 # issues to these owners. See CONTRIBUTING.md.
+# New sample template (replace placeholders and uncomment):
+# /examples/<topic>/<example_folder>/ @your-handle
 /examples/multiphysics/franka_pulley_mechanical_advantage/ @felixmey
 /examples/extended_simulation/industrial_lamination/ @Alex-Omar-Nvidia
