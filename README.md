@@ -29,8 +29,7 @@ The project declares `newton[examples]>=1.7.0` as its dependency. The included
 lockfile pins versions of Newton, Warp, MuJoCo, MuJoCo Warp, and the viewer
 dependencies for reproducible setup. Examples must build and run against
 **Newton `main`**. We check this nightly and flag an example as broken if it
-fails to build or pass its tests against `main`. The latest minor release is
-not the compatibility target. See the
+fails to build or pass its tests against `main`. See the
 [nightly workflow](.github/workflows/newton-main.yml) and
 [remediation process](CONTRIBUTING.md#remediation-process).
 See Newton's [installation guide](https://newton-physics.github.io/newton/stable/guide/installation.html)

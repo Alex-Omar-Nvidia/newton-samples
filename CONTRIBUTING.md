@@ -5,7 +5,7 @@ This project accepts contributions from NVIDIANs only.
 ## Contributor Expectations
 
 1. Examples must come with tests to verify their correctness automatically.
-2. Examples must build and run against **Newton `main`**. The latest minor release is not the compatibility target.
+2. Examples must build and run against **Newton `main`**.
 3. Examples must be continually updated to resolve any detected vulnerabilities.
 
 The [nightly workflow](.github/workflows/newton-main.yml) checks examples against
