@@ -162,8 +162,10 @@ def report_body(key, tests, repo_url, run_url, revision, users, teams) -> str:
         lines += [
             "",
             (
-                "Examples must build and run against Newton `main`, which is checked nightly. "
+                "Examples must run and pass their tests against both the locked dependencies (checked in PR CI) "
+                "and Newton `main` (checked nightly). "
                 "This sample is flagged as broken because it failed its tests against `main`. "
+                "A failure seen only against `main` may indicate an upcoming API or behavior change. "
                 f"See the remediation process in [CONTRIBUTING.md]({repo_url}/blob/main/CONTRIBUTING.md#remediation-process)."
             ),
         ]

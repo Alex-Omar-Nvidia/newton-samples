@@ -5,13 +5,15 @@ This project accepts contributions from NVIDIANs only.
 ## Contributor Expectations
 
 1. Examples must come with tests to verify their correctness automatically.
-2. Examples must build and run against **Newton `main`**.
+2. Examples must run and pass their tests against both the **locked dependencies** and **Newton `main`**.
 3. Examples must be continually updated to resolve any detected vulnerabilities.
 
-The [nightly workflow](.github/workflows/newton-main.yml) checks examples against
-the latest Newton `main` every night. An example is flagged as broken if it fails
-to build or pass its tests against `main`, and an issue is assigned to its
-maintainers as described below.
+PR CI checks examples against the locked dependencies installed by `uv sync --locked`
+in the [CPU](.github/workflows/quality.yml) and [GPU](.github/workflows/tests.yml)
+workflows. The [nightly workflow](.github/workflows/newton-main.yml) also checks
+examples against the latest Newton `main` every night. An example is flagged as
+broken if it fails to run or pass its tests against `main`, and an issue is
+assigned to its maintainers as described below.
 
 
 ## Sample Layout
