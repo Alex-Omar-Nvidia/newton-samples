@@ -14,3 +14,4 @@
 # tests; own the whole folder. The nightly Newton-main workflow assigns failure
 # issues to these owners. See CONTRIBUTING.md.
 /examples/multiphysics/franka_pulley_mechanical_advantage/ @felixmey
+/examples/extended_simulation/industrial_lamination/ @Alex-Omar-Nvidia

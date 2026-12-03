@@ -64,6 +64,25 @@ Choose a sample below for launch instructions, configuration, and validation.
     <td width="33%"></td>
     <td width="33%"></td>
   </tr>
+  <tr>
+    <td colspan="3"><h3>Extended Simulation</h3></td>
+  </tr>
+  <tr>
+    <td align="center" width="33%">
+      <a href="examples/extended_simulation/industrial_lamination/README.md">
+        <img width="100%" src="examples/extended_simulation/industrial_lamination/images/preview.jpg" alt="UR5e robot applying laminate to a curved windshield with a deformable roller">
+      </a>
+    </td>
+    <td width="33%"></td>
+    <td width="33%"></td>
+  </tr>
+  <tr>
+    <td align="center" width="33%">
+      <a href="examples/extended_simulation/industrial_lamination/README.md">Industrial Lamination</a>
+    </td>
+    <td width="33%"></td>
+    <td width="33%"></td>
+  </tr>
 </table>
 
 ## Contributing
