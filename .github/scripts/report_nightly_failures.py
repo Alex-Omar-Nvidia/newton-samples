@@ -162,7 +162,8 @@ def report_body(key, tests, repo_url, run_url, revision, users, teams) -> str:
         lines += [
             "",
             (
-                "Newton main is ahead of the latest release, so this may be an upcoming API or behavior change. "
+                "Examples must build and run against Newton `main`, which is checked nightly. "
+                "This sample is flagged as broken because it failed its tests against `main`. "
                 f"See the remediation process in [CONTRIBUTING.md]({repo_url}/blob/main/CONTRIBUTING.md#remediation-process)."
             ),
         ]

@@ -1,12 +1,17 @@
 # Contributing to Newton Samples
 
-Contributions are currently limited to Nvidians only.
+This project accepts contributions from NVIDIANs only.
 
 ## Contributor Expectations
 
 1. Examples must come with tests to verify their correctness automatically.
-2. Examples must run against the **latest minor version** of Newton.
+2. Examples must build and run against **Newton `main`**. The latest minor release is not the compatibility target.
 3. Examples must be continually updated to resolve any detected vulnerabilities.
+
+The [nightly workflow](.github/workflows/newton-main.yml) checks examples against
+the latest Newton `main` every night. An example is flagged as broken if it fails
+to build or pass its tests against `main`, and an issue is assigned to its
+maintainers as described below.
 
 
 ## Sample Layout
