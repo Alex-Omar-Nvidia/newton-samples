@@ -21,7 +21,7 @@ concurrency:
 
 jobs:
   cuda:
-    name: Full suite / RTX PRO 6000
+    name: GPU suite / RTX PRO 6000
     runs-on: linux-amd64-gpu-rtxpro6000-latest-1
     timeout-minutes: 30
     env:
@@ -41,7 +41,11 @@ jobs:
         run: uv sync --locked --dev
       - name: Cache compiled Warp kernels
         uses: ./.github/actions/cache-warp
+      - name: Run PR checks with CUDA required
+        if: startsWith(github.ref, 'refs/heads/pull-request/')
+        run: uv run --locked pytest --require-cuda -m "not slow" --durations=10 --junitxml=test-results/cuda.xml
       - name: Run full suite with CUDA required
+        if: ${{ !startsWith(github.ref, 'refs/heads/pull-request/') }}
         run: uv run --locked pytest --require-cuda --durations=10 --junitxml=test-results/cuda.xml
       - name: Upload test results
         if: always()

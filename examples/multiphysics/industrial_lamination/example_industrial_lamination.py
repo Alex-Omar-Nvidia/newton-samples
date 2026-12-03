@@ -1,8 +1,8 @@
-# SPDX-FileCopyrightText: Copyright (c) 2026 The Newton Developers
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
 # SPDX-License-Identifier: Apache-2.0
 """Pressure-activated windshield laminate, UR5e + tetrahedral roller + VBD.
 
-uv run -m examples ur5e_laminate --device cuda:0 --viewer gl
+uv run -m examples industrial_lamination --device cuda:0 --viewer gl
 
 The film is a conformal coating, not a free cloth/peel simulation. Its local
 bond fraction integrates contact pressure above 200 Pa, saturating after a
@@ -33,6 +33,7 @@ Y0, Y1 = -0.28, 0.28
 RADIUS, WIDTH = 0.025, 0.18
 HUB_RADIUS = 0.01
 APPROACH_TIME = 2.5
+SETTLING_TIME_PER_LANE = 1.0  # Continuous quiet contact required after each landing (seconds).
 LIFT_TIME, LOWER_TIME, TRANSFER_LIFT = 0.75, 1.75, 0.035
 LANES, PASS_TIME, TURN_TIME, RETURN_TIME = 8, 9.0, 4.0, 8.0
 CYCLE_TIME = LANES * (PASS_TIME + TURN_TIME) + RETURN_TIME - TURN_TIME
@@ -123,7 +124,7 @@ def advance_path(clock: wp.array[float], stats: wp.array[float], speed: wp.array
             clock[3] += dt
         else:
             clock[3] = 0.0
-        if clock[3] >= 1.0:
+        if clock[3] >= SETTLING_TIME_PER_LANE:
             clock[4] = 1.0
     if clock[4] == 1.0 and clock[1] < 0.0:
         # Stop exactly at each new stroke, including the full-width return.
@@ -802,7 +803,7 @@ class Example:
         if self.clearance >= 0.08:
             assert np.max(a) == 0, "Film bonded without roller contact"
             assert self.stats.numpy()[3] == 0, "Nonzero laminate load with lifted roller"
-        elif self.sim_time >= 2.0 * (CYCLE_TIME + LANES) + APPROACH_TIME + 3.0:
+        elif self.sim_time >= 2.0 * (CYCLE_TIME + LANES * SETTLING_TIME_PER_LANE) + APPROACH_TIME + 3.0:
             assert np.all(a >= 0.999), f"Incomplete coverage: {np.mean(a >= 0.999):.2%}"
         elif self.sim_time >= 20.0:
             assert np.max(a) > 0.99, "Roller did not bond any film"

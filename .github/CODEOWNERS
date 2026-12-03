@@ -16,4 +16,4 @@
 # New sample template (replace placeholders and uncomment):
 # /examples/<topic>/<example_folder>/ @your-handle
 /examples/multiphysics/franka_pulley_mechanical_advantage/ @felixmey
-/examples/extended_simulation/industrial_lamination/ @Alex-Omar-Nvidia
+/examples/multiphysics/industrial_lamination/ @Alex-Omar-Nvidia

@@ -1,7 +1,7 @@
 # Industrial Lamination
 
 [Back to Newton Samples](../../../README.md#examples) ·
-[Source](example_ur5e_laminate.py)
+[Source](example_industrial_lamination.py)
 
 ![Industrial Lamination](images/preview.jpg)
 
@@ -33,7 +33,7 @@ Git LFS setup are required. The UR5e USD and meshes are downloaded at revision
 for the source and BSD-3-Clause license.
 
 ```bash
-uv run --locked -m examples ur5e_laminate --device cuda:0 --viewer gl
+uv run --locked -m examples industrial_lamination --device cuda:0 --viewer gl
 ```
 
 ## Configuration and Measurements
@@ -59,7 +59,7 @@ sampling, and bonding run in a CUDA graph.
 For headless validation, with no display or OpenGL context:
 
 ```bash
-uv run --locked pytest examples/extended_simulation/industrial_lamination/tests/test_ur5e_laminate.py --require-cuda -q
+uv run --locked pytest examples/multiphysics/industrial_lamination/tests/test_industrial_lamination.py --require-cuda -q
 ```
 
 The regression boots the demo with a null viewer, checks that the surface starts
@@ -70,7 +70,7 @@ Additional tests cover contact forces, adhesion updates, and roller motion.
 For a short headless run with built-in state and tracking checks:
 
 ```bash
-uv run --locked -m examples ur5e_laminate --device cuda:0 --viewer null --num-frames 1200 --test
+uv run --locked -m examples industrial_lamination --device cuda:0 --viewer null --num-frames 1200 --test
 ```
 
 This runs 20 simulated seconds at 60 frames per second and must bond some film;
@@ -82,19 +82,22 @@ Six substeps and ten VBD iterations per substep are fixed in the implementation.
 To verify that a lifted roller produces neither bonding nor laminate load:
 
 ```bash
-uv run --locked -m examples ur5e_laminate --device cuda:0 --viewer null --roller-clearance 0.10 --num-frames 1200 --test
+uv run --locked -m examples industrial_lamination --device cuda:0 --viewer null --roller-clearance 0.10 --num-frames 1200 --test
 ```
 
 CPU discovery and geometry checks can run without CUDA:
 
 ```bash
-uv run --locked pytest examples/extended_simulation/industrial_lamination/tests -m "not cuda"
+uv run --locked pytest examples/multiphysics/industrial_lamination/tests -m "not cuda"
 ```
 
 The CUDA suite additionally covers pressure-force conservation, stale contact
 buffers, graph replay, contact settling, trajectory continuity, tool reach, and
 transfer lifts. Repository CI discovers these tests automatically, including the
-nightly run against Newton `main`.
+nightly run against Newton `main`. PR GPU checks skip the `slow` full-sweep
+regression and retain the shorter captured-demo check for initial contact, bonding,
+transfer, and the next lane. Main-branch and nightly GPU runs include the full sweep.
+Use `-m "not slow"` to run the shorter checks locally.
 
 ## Model Scope and Extension Points
 
@@ -109,10 +112,3 @@ To adapt the example, start with `surface_z` / `surface_normal` for the workpiec
 tool geometry, and `initialize_bond_dose` / `update_attachment` for the custom
 engineering parameter. Keep the surface mesh, normals, pressure-cell areas, and
 trajectory consistent when changing the workpiece geometry.
-
-## Provenance
-
-Migrated from [DevTech Newton Examples](https://github.com/NVIDIA-dev/devtech-newton-examples/tree/52961e6d4d2d52c77b7bf321daea887e0b7703e7/examples/industrial_lamination)
-at commit `52961e6d4d2d52c77b7bf321daea887e0b7703e7`. The original detailed guide and
-preview are collected in this sample folder. The
-entry point uses the Newton Samples runner and tests use the local package path.

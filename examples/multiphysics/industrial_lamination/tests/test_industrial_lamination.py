@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: Copyright (c) 2026 The Newton Developers
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
 # SPDX-License-Identifier: Apache-2.0
 
 import newton
@@ -6,13 +6,13 @@ import numpy as np
 import pytest
 import warp as wp
 
-from examples.extended_simulation.industrial_lamination import example_ur5e_laminate as demo
+from examples.multiphysics.industrial_lamination import example_industrial_lamination as demo
 
 
 def test_lamination_is_discoverable():
     from examples import get_examples
 
-    assert get_examples()["ur5e_laminate"] == demo.__name__
+    assert get_examples()["industrial_lamination"] == demo.__name__
 
 
 def test_windshield_triangles_face_outward():
@@ -42,6 +42,7 @@ def test_roller_tetrahedra_fill_cylinder_without_inversion():
 
 
 @pytest.mark.cuda
+@pytest.mark.slow
 def test_headless_first_sweep_adheres_over_90_percent(cuda_device, monkeypatch):
     from types import SimpleNamespace
 
@@ -331,6 +332,7 @@ def test_captured_demo_establishes_contact_and_starts_bonding(cuda_device):
 
     example = demo.Example(ViewerNull(), SimpleNamespace(roller_clearance=0.0))
     assert example.graph is not None
+    np.testing.assert_array_equal(example.attachment.numpy(), 0.0)
     for _ in range(600):
         example.step()
     clock = example.clock.numpy()
