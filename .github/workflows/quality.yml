@@ -17,6 +17,19 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  example-structure:
+    name: Example layout and CODEOWNERS
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Test example validation
+        run: python3 -m unittest discover -s .github/scripts/tests -v
+      - name: Validate all example folders and owners
+        run: python3 .github/scripts/check_examples.py
+
   cpu:
     name: CPU / Python ${{ matrix.python-version }}
     runs-on: ubuntu-24.04

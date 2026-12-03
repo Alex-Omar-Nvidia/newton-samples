@@ -14,7 +14,7 @@ Contributions are currently limited to Nvidians only.
 Each sample lives in its own folder, which holds everything that belongs to it:
 
 ```
-examples/<category>/<sample>/
+examples/<topic>/<example_folder>/
   __init__.py
   example_<sample>.py   # run with: uv run -m examples <sample>
   README.md             # usage, configuration, and validation
@@ -29,7 +29,26 @@ Add a card for the sample to the table in the top-level [README](README.md#examp
 
 ## Registering as a Contributor
 
-To register as a contributor, please add your sample's folder to [`.github/CODEOWNERS`](.github/CODEOWNERS) with your GitHub handle, for example `/examples/<category>/<sample>/ @your-handle`. This is how you identify yourself as a maintainer for your example. When the nightly run against Newton `main` fails, the issue is assigned to the owners of the failing sample.
+To register as a contributor, please add your sample's folder to [`.github/CODEOWNERS`](.github/CODEOWNERS) with your GitHub handle, for example `/examples/<topic>/<example_folder>/ @your-handle`. This is how you identify yourself as a maintainer for your example. When the nightly run against Newton `main` fails, the issue is assigned to the owners of the failing sample.
+
+For example, the existing sample and a newly contributed sample would look like:
+
+```text
+# Existing sample
+/examples/multiphysics/franka_pulley_mechanical_advantage/ @felixmey
+# New sample: replace the topic, example folder, and handle with your own
+/examples/rigid_body/my_new_example/ @your-handle
+```
+
+PR CI checks every sample, including existing ones. Each sample must live at
+`examples/<topic>/<example_folder>/` with its `example_*.py` entry point directly
+inside that folder. Tests, images, and other supporting files belong inside the
+same folder. Only `examples/__init__.py`, `examples/__main__.py`, and topic-level
+`__init__.py` files are allowed outside sample folders.
+
+Each sample must have an exact, root-anchored folder entry with a trailing `/`
+and at least one GitHub owner in CODEOWNERS, as shown above. A wildcard or
+topic-wide rule does not satisfy this check.
 
 
 ## Remediation Process
