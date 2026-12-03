@@ -3,12 +3,14 @@
 
 """Open or update one GitHub issue per sample that fails the nightly Newton-main run.
 
-Failing JUnit test cases are grouped by sample folder
-(examples/<category>/<sample>/). Owners of the failing test files come from
+Failing JUnit test cases from each platform (Linux, Windows) are grouped by
+sample folder (examples/<category>/<sample>/) and labeled with the platform. Owners of the failing test files come from
 CODEOWNERS; users are assigned and teams are mentioned. An open issue for the
-same sample receives a comment instead of a duplicate issue. Failures that
-cannot be attributed to a test file (dependency resolution, timeouts, missing
-results) are reported in a single infrastructure issue assigned to the
+same sample receives a comment instead of a duplicate issue. When every
+platform produced results, open issues for samples that now pass are closed,
+which also stops the remediation clock (see remediate_nightly_failures.py). Failures that
+cannot be attributed to a test file (dependency resolution, timeouts, a
+platform without results) are reported in a single infrastructure issue assigned to the
 CODEOWNERS of the nightly workflow file.
 """
 
@@ -95,7 +97,7 @@ def sample_key(path: str) -> str:
     return "/".join(parts[:3]) if len(parts) > 3 and parts[0] == "examples" else path
 
 
-def failing_tests(junit: Path, root: Path) -> dict[str, list[tuple[str, str, str | None]]]:
+def failing_tests(junit: Path, root: Path, platform: str | None = None) -> dict[str, list[tuple[str, str, str | None]]]:
     by_key: dict[str, list[tuple[str, str, str | None]]] = defaultdict(list)
     for case in ET.parse(junit).getroot().iter("testcase"):
         problem = case.find("failure")
@@ -108,6 +110,8 @@ def failing_tests(junit: Path, root: Path) -> dict[str, list[tuple[str, str, str
         # Collection errors have an empty classname and the module as the name.
         path = test_file(root, classname or name)
         test_id = f"{classname}::{name}" if classname else name
+        if platform:
+            test_id = f"[{platform}] {test_id}"
         detail = (problem.text or problem.get("message") or "").strip()
         by_key[sample_key(path) if path else INFRA_KEY].append((test_id, detail, path))
     return by_key
@@ -211,12 +215,50 @@ class GitHub:
             page += 1
 
 
+def issue_key(issue: dict) -> str | None:
+    match = re.search(r"<!-- nightly-failure-key: (.+?) -->", issue.get("body") or "")
+    return match[1] if match else None
+
+
+def close_resolved(github: GitHub, existing: list[dict], failures: dict, run_url: str) -> None:
+    """Close open issues whose sample (or infrastructure) passed on every platform."""
+    for issue in existing:
+        key = issue_key(issue)
+        if key is None or key in failures:
+            continue
+        github.request(
+            "POST",
+            f"/issues/{issue['number']}/comments",
+            {"body": f"Resolved: the [nightly Newton-main run]({run_url}) passes on all platforms."},
+        )
+        github.request("PATCH", f"/issues/{issue['number']}", {"state": "closed", "state_reason": "completed"})
+        print(f"Closed #{issue['number']} for {key}")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--junit", type=Path, required=True)
-    parser.add_argument("--environment", type=Path)
+    parser.add_argument(
+        "--junit",
+        action="append",
+        required=True,
+        metavar="[PLATFORM=]PATH",
+        help="JUnit XML results, optionally labeled with their platform; repeat for each platform.",
+    )
+    parser.add_argument(
+        "--environment",
+        type=Path,
+        action="append",
+        default=[],
+        help="Recorded `uv pip freeze` output; the first one naming a Newton Git revision is used.",
+    )
     parser.add_argument("--codeowners", type=Path, default=Path(".github/CODEOWNERS"))
     parser.add_argument("--root", type=Path, default=Path("."))
+    parser.add_argument(
+        "--outcome",
+        choices=("success", "failure"),
+        default="failure",
+        help="Result of the test job; a failure without failing tests is reported as infrastructure.",
+    )
     parser.add_argument("--dry-run", action="store_true", help="Print issue writes instead of sending them.")
     args = parser.parse_args()
 
@@ -226,18 +268,30 @@ def main() -> int:
     run_url = f"{repo_url}/actions/runs/{os.environ.get('GITHUB_RUN_ID', '0')}"
     github = GitHub(repo, os.environ.get("GH_TOKEN", ""), args.dry_run)
 
-    if args.junit.is_file():
-        failures = failing_tests(args.junit, args.root)
-    else:
-        print(f"::warning::{args.junit} not found; reporting an infrastructure failure")
-        failures = {}
-    if not failures:
+    failures: dict[str, list[tuple[str, str, str | None]]] = defaultdict(list)
+    for spec in args.junit:
+        platform, _, path = spec.rpartition("=")
+        junit = Path(path)
+        if junit.is_file():
+            for key, tests in failing_tests(junit, args.root, platform or None).items():
+                failures[key] += tests
+        else:
+            print(f"::warning::{junit} not found; reporting an infrastructure failure")
+            label = f"[{platform}] " if platform else ""
+            failures[INFRA_KEY].append((f"{label}no test results (setup failed or timed out)", "", None))
+    complete = INFRA_KEY not in failures
+    if not failures and args.outcome == "failure":
         # The job failed but no test case did: setup, collection, or a timeout.
         failures = {INFRA_KEY: []}
+        complete = False
 
     rules = codeowners_rules(args.codeowners) if args.codeowners.is_file() else []
-    revision = newton_revision(args.environment) if args.environment else None
+    revision = next(filter(None, map(newton_revision, args.environment)), None)
     existing = github.open_issues() if not args.dry_run or os.environ.get("GH_TOKEN") else []
+    if complete:
+        close_resolved(github, existing, failures, run_url)
+    if not failures:
+        return 0
     github.ensure_label()
 
     for key, tests in sorted(failures.items()):
