@@ -27,8 +27,14 @@ For the engine's API and user guides, see the
 - On Windows, the [Microsoft Visual C++ 2015-2022 Redistributable](https://learn.microsoft.com/cpp/windows/latest-supported-vc-redist)
   (x64), which MuJoCo requires.
 
-The project depends on `newton[examples]>=1.7.0`. The included lockfile pins the
-tested versions of Newton, Warp, MuJoCo, MuJoCo Warp, and the viewer dependencies.
+The project declares `newton[examples]>=1.7.0` as its dependency. The included
+lockfile pins versions of Newton, Warp, MuJoCo, MuJoCo Warp, and the viewer
+dependencies for reproducible setup. Examples must run and pass their tests
+against both the **locked dependencies** (checked in PR CI) and **Newton `main`**
+(checked nightly). An example is flagged as broken if it fails to run or pass
+its tests against `main`. See the
+[nightly workflow](.github/workflows/newton-main.yml) and
+[remediation process](CONTRIBUTING.md#remediation-process).
 See Newton's [installation guide](https://newton-physics.github.io/newton/stable/guide/installation.html)
 for detailed platform, GPU, and driver requirements.
 
@@ -70,7 +76,7 @@ Choose a sample below for launch instructions, configuration, and validation.
 
 ## Contributing
 
-This project is currently not accepting contributions. See
+This project accepts contributions from NVIDIANs only. See
 [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
