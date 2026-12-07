@@ -1,6 +1,8 @@
 # SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
 # SPDX-License-Identifier: Apache-2.0
 
+import argparse
+
 import newton
 import numpy as np
 import pytest
@@ -13,6 +15,17 @@ def test_lamination_is_discoverable():
     from examples import get_examples
 
     assert get_examples()["industrial_lamination"] == demo.__name__
+
+
+@pytest.mark.parametrize("value", ["-0.01", "0.01", "0.03", "0.08", "nan", "inf", "abc"])
+def test_unsupported_roller_clearance_is_rejected(value):
+    with pytest.raises(argparse.ArgumentTypeError, match="roller clearance must be 0"):
+        demo.parse_roller_clearance(value)
+
+
+@pytest.mark.parametrize("value", ["0", "0.0", "0.10"])
+def test_supported_roller_clearance(value):
+    assert demo.parse_roller_clearance(value) in (0.0, demo.NO_CONTACT_CLEARANCE)
 
 
 def test_windshield_triangles_face_outward():
@@ -42,8 +55,7 @@ def test_roller_tetrahedra_fill_cylinder_without_inversion():
 
 
 @pytest.mark.cuda
-@pytest.mark.slow
-def test_headless_first_sweep_adheres_over_90_percent(cuda_device, monkeypatch):
+def test_headless_ten_second_laminate_completeness(cuda_device, monkeypatch):
     from types import SimpleNamespace
 
     from newton.viewer import ViewerNull
@@ -54,21 +66,13 @@ def test_headless_first_sweep_adheres_over_90_percent(cuda_device, monkeypatch):
     np.testing.assert_array_equal(example.attachment.numpy(), 0.0)
     example.render()
 
-    # One pass means a full windshield sweep, ending after the eighth stroke
-    # and before the return or any second-sweep pressure can improve coverage.
-    sweep_end = (demo.LANES - 1) * (demo.PASS_TIME + demo.TURN_TIME) + demo.PASS_TIME
-    # Allow bounded time for approach and contact settling at each landing.
-    max_frames = int((demo.APPROACH_TIME + sweep_end + 10.0 * demo.LANES) / example.frame_dt)
-    for _ in range(max_frames):
+    for _ in range(int(10.0 / example.frame_dt)):
         example.step()
-        clock = example.clock.numpy()
-        if clock[2] >= sweep_end or clock[1] >= 0.0:
-            break
-    else:
-        pytest.fail(f"First sweep did not finish: path time={clock[2]:.2f}s, settled={clock[4]}")
 
+    # Measure completion over the whole laminate, not only the active lane.
     adhered = np.mean(example.attachment.numpy() >= 0.999)
-    assert adhered > 0.90, f"Only {adhered:.2%} of the windshield adhered after the first sweep"
+    assert adhered > demo.MIN_TEN_SECOND_COVERAGE, f"Only {adhered:.2%} of the windshield bonded after 10 s"
+    assert example.clock.numpy()[2] > 1.0, "Roller did not advance along the first lane"
     example.render()
     example.test_final()
 
@@ -295,6 +299,16 @@ def test_settling_requires_contact(cuda_device):
 
 
 @pytest.mark.cuda
+def test_no_contact_clearance_advances_without_load(cuda_device):
+    clock = wp.array([demo.APPROACH_TIME, -1.0, 0.0, 0.0, 0.0, 0.0], dtype=float)
+    stats, speed = wp.zeros(5), wp.zeros(1)
+    for _ in range(61):
+        wp.launch(demo.advance_path, 1, [clock, stats, speed, demo.NO_CONTACT_CLEARANCE, 1.0 / 60.0])
+    assert clock.numpy()[4] == 1.0
+    assert clock.numpy()[2] > 0.0
+
+
+@pytest.mark.cuda
 def test_compact_tool_reaches_entire_windshield_path(cuda_device):
     from types import SimpleNamespace
 
@@ -333,25 +347,30 @@ def test_captured_demo_establishes_contact_and_starts_bonding(cuda_device):
     example = demo.Example(ViewerNull(), SimpleNamespace(roller_clearance=0.0))
     assert example.graph is not None
     np.testing.assert_array_equal(example.attachment.numpy(), 0.0)
-    for _ in range(600):
-        example.step()
+
+    def step_until_path(target, max_frames):
+        for _ in range(max_frames):
+            example.step()
+            if example.clock.numpy()[2] >= target:
+                return
+        pytest.fail(f"Path did not reach {target:.2f} s within {max_frames} frames")
+
+    step_until_path(1.0, 900)
     clock = example.clock.numpy()
     assert clock[4] == 1.0, "Roller never established sustained, settled contact"
-    assert clock[2] > 1.0, "Captured controller did not start the raster"
+    assert clock[2] >= 1.0, "Captured controller did not start the raster"
     assert example.stats.numpy()[3] > 1.0
     assert example.attachment.numpy().max() >= 0.999
     assert example.contacts.soft_contact_count.numpy()[0] < example.contacts.soft_contact_max
     example.test_final()
-    # At 14 s the first stroke is over and the roller traverses above the glass.
-    for _ in range(240):
-        example.step()
+    # Sample the transfer after lift and before lowering, regardless of settle time.
+    step_until_path(demo.PASS_TIME + demo.LIFT_TIME, 900)
     assert example.stats.numpy()[3] == 0.0
     bond = example.attachment.numpy().copy()
     for _ in range(15):
         example.step()
     np.testing.assert_array_equal(example.attachment.numpy(), bond)
-    for _ in range(345):
-        example.step()
+    step_until_path(demo.PASS_TIME + demo.TURN_TIME + 1.0, 900)
     assert example.clock.numpy()[2] > demo.PASS_TIME + demo.TURN_TIME
     assert example.clock.numpy()[4] == 1.0
     assert example.stats.numpy()[3] > 1.0

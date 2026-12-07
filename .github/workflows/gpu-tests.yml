@@ -100,11 +100,9 @@ jobs:
       - name: Run suite with CUDA required
         # With a gate, the next step decides the outcome from the results.
         # The Linux runner is the reference hardware for the time budget.
-        # PR copy branches skip slow tests; main and nightly runs include them.
         continue-on-error: ${{ inputs.newton == 'main' && inputs.newton-main-base != '' }}
         run: >-
           uv run --locked pytest --require-cuda --durations=10 --junitxml=test-results/cuda.xml
-          ${{ startsWith(github.ref, 'refs/heads/pull-request/') && '-m "not slow"' || '' }}
           ${{ inputs.newton == 'locked' && matrix.platform == 'linux' && format('--sample-time-budget {0}', inputs.sample-time-budget) || '' }}
       - name: Gate on samples this change touches
         if: ${{ !cancelled() && inputs.newton == 'main' && inputs.newton-main-base != '' }}
